@@ -36,16 +36,24 @@
   .countlbl{font-size:12px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--dim); margin-top:8px;}
   .instr{text-align:center; font-size:13px; letter-spacing:.03em; color:var(--dim); max-width:32ch; line-height:1.5;}
 
-  #gate,#rotate{position:fixed; inset:0; z-index:5; background:rgba(8,16,9,.96); backdrop-filter:blur(4px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:34px; text-align:center;}
-  #rotate{display:none; z-index:4;}
-  #gate h2,#rotate h2{font-size:28px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;}
-  #gate p,#rotate p{color:var(--dim); font-size:14px; line-height:1.6; max-width:28ch;}
-  #begin{margin-top:6px; border:1.5px solid var(--gold); background:transparent; color:var(--gold); border-radius:999px; padding:15px 34px; font-family:var(--sans); font-size:14px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; cursor:pointer;}
+  .overlay{position:fixed; inset:0; z-index:5; background:rgba(8,16,9,.96); backdrop-filter:blur(4px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:34px; text-align:center;}
+  #gate h2{font-size:28px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;}
+  #gate p{color:var(--dim); font-size:14px; line-height:1.6; max-width:30ch;}
+  #begin{margin-top:6px; border:1.5px solid var(--gold); background:transparent; color:var(--gold); border-radius:999px; padding:15px 38px; font-family:var(--sans); font-size:14px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; cursor:pointer;}
   #begin:active{transform:scale(.97);}
-  .turn{font-size:48px; animation:sway 1.4s ease-in-out infinite;}
-  @keyframes sway{0%,100%{transform:rotate(-18deg);}50%{transform:rotate(18deg);}}
-  #stop{position:fixed; top:calc(14px + env(safe-area-inset-top)); right:16px; z-index:6; border:1.5px solid rgba(238,243,238,.25); background:rgba(8,16,9,.45); color:var(--ink); border-radius:999px; padding:9px 15px; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; display:none;}
-  #pause{position:fixed; top:calc(14px + env(safe-area-inset-top)); right:92px; z-index:6; border:1.5px solid rgba(238,243,238,.25); background:rgba(8,16,9,.45); color:var(--ink); border-radius:999px; padding:9px 15px; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; display:none;}
+  .phonewrap{position:relative; height:120px; display:flex; align-items:center; justify-content:center; gap:4px; margin:4px 0;}
+  .phoneart{width:62px; height:108px; border:3px solid var(--gold); border-radius:14px; position:relative; transform-origin:50% 50%; animation:tiltcw 3s ease-in-out infinite;}
+  .phoneart::before{content:""; position:absolute; top:9px; left:50%; transform:translateX(-50%); width:20px; height:4px; border-radius:2px; background:var(--gold);}
+  .cw{color:var(--gold); font-size:30px; opacity:.6; margin-left:4px;}
+  @keyframes tiltcw{0%{transform:rotate(2deg);}22%{transform:rotate(68deg);}42%{transform:rotate(55deg);}62%{transform:rotate(80deg);}82%{transform:rotate(66deg);}100%{transform:rotate(2deg);}}
+  #calib{display:none; z-index:7;}
+  .calibbig{font-size:30px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;}
+  .calibsub{color:var(--dim); font-size:14px; letter-spacing:.04em;}
+  .pulse{animation:pulse 1.1s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+
+  #stop,#pause{position:fixed; top:calc(14px + env(safe-area-inset-top)); z-index:6; border:1.5px solid rgba(238,243,238,.25); background:rgba(8,16,9,.45); color:var(--ink); border-radius:999px; padding:9px 15px; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; display:none;}
+  #stop{right:16px;} #pause{right:92px;}
   #pause:active,#stop:active{transform:scale(.96);}
   #reflect{text-align:center; font-size:21px; font-weight:600; line-height:1.45; letter-spacing:.01em; color:var(--ink); max-width:22ch; margin:6px auto 0; opacity:0; transition:opacity 1.8s ease;}
   #reflect.show{opacity:1;}
@@ -63,20 +71,24 @@
   </div>
   <div class="count" id="count">0</div>
   <div class="countlbl" id="countlbl">rocks</div>
-  <div class="instr" id="instr" style="margin-top:14px;">Tip your phone left and right like a seesaw. Find an easy, even rhythm.</div>
+  <div class="instr" id="instr" style="margin-top:14px;">Rock it side to side like a seesaw. Find an easy, even rhythm.</div>
   <div id="reflect"></div>
 </div>
 
 <button id="pause">pause</button>
 <button id="stop">&#10005;&nbsp; end</button>
 
-<div id="rotate"><div class="turn">&#128241;</div><p>Turn your phone sideways to ride the seesaw.</p></div>
-
-<div id="gate">
+<div id="gate" class="overlay">
   <div class="eyebrow">Centennial Common</div>
   <h2>Seesaw</h2>
-  <p>Hold your phone upright and tip it left and right, like a seesaw. Feel the bump each time it tips. Tap to begin, with sound on.</p>
-  <button id="begin">Tap to begin</button>
+  <div class="phonewrap"><div class="phoneart"></div><div class="cw">&#8635;</div></div>
+  <p>Hold your phone however feels comfortable and tilt it a little, like this. Tap Begin to set that as your starting point, then rock it side to side like a seesaw.</p>
+  <button id="begin">Begin</button>
+</div>
+
+<div id="calib" class="overlay">
+  <div class="calibbig pulse">Hold still</div>
+  <div class="calibsub">setting your seesaw&hellip;</div>
 </div>
 
 <script>
@@ -93,41 +105,41 @@
     "As the year comes to an end, what do you want to bring into 2027, and what do you want to leave behind?",
     "What do you keep meaning to do but never make time for?"
   ];
-  var reflectShown=false, paused=false;
+  var reflectShown=false, paused=false, calibrating=false, samples=[], phi0=0;
 
   // ---- audio ----
-  var AC=window.AudioContext||window.webkitAudioContext, ctx=null, pad=null, padGain=null;
+  var AC=window.AudioContext||window.webkitAudioContext, ctx=null, padGain=null;
   function startAudio(){
-    if(!AC) return; ctx=new AC();
+    if(!AC||ctx) { if(ctx){try{ctx.resume();}catch(e){}} return; }
+    ctx=new AC();
     padGain=ctx.createGain(); padGain.gain.value=0; padGain.connect(ctx.destination);
     var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900; f.connect(padGain);
     [110,164.81].forEach(function(fr){ var o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=fr; var gg=ctx.createGain(); gg.gain.value=0.5; o.connect(gg); gg.connect(f); o.start(); });
-    // slow breathing LFO
     var lfo=ctx.createOscillator(); lfo.frequency.value=0.1; var lg=ctx.createGain(); lg.gain.value=0.03; lfo.connect(lg); lg.connect(padGain.gain); lfo.start();
     padGain.gain.linearRampToValueAtTime(0.1, ctx.currentTime+1.4);
   }
   function knock(side){
-    if(!ctx) return;
-    var t=ctx.currentTime;
+    if(!ctx) return; var t=ctx.currentTime;
     var o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(side>0?330:247, t); o.frequency.exponentialRampToValueAtTime(side>0?180:150, t+0.14);
     var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.5,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
     var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=1400;
     o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.4);
   }
 
-  // ---- motion / rock detection ----
+  // ---- motion (calibrated, relative to held position) ----
   var currentRoll=0, displayRoll=0, prevRoll=0, rising=null, lastExtreme=0, lastTipT=0, count=0, haveSensor=false;
   function onMotion(e){
-    if(!running) return;
     var a=e.accelerationIncludingGravity||e.acceleration; if(!a) return;
     haveSensor=true;
-    var roll=Math.asin(Math.max(-1,Math.min(1,(a.x||0)/9.81)))*180/Math.PI; // left-right tilt, centered at 0, no wrap
-    currentRoll=roll;
+    if(calibrating){ samples.push({x:a.x||0, y:a.y||0}); return; }
+    if(!running) return;
+    var phi=Math.atan2(a.y||0, a.x||0);
+    var d=phi-phi0; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
+    var roll=d*180/Math.PI; currentRoll=roll;
     var dir = roll>prevRoll+0.3 ? 1 : (roll<prevRoll-0.3 ? -1 : rising);
     if(rising!==null && dir!==null && dir!==rising){
-      var amp=Math.abs(prevRoll-lastExtreme);
-      var now=performance.now();
-      if(amp>16 && (now-lastTipT)>160){ tip(prevRoll>0?1:-1); lastTipT=now; }
+      var amp=Math.abs(prevRoll-lastExtreme), now=performance.now();
+      if(amp>14 && (now-lastTipT)>160){ tip(prevRoll>0?1:-1); lastTipT=now; }
       lastExtreme=prevRoll;
     }
     if(dir!==null) rising=dir;
@@ -138,14 +150,15 @@
     if(count>=3 && !reflectShown){ reflectShown=true; $("reflect").classList.add("show"); $("instr").style.opacity="0"; }
     knock(side);
     if(navigator.vibrate){ try{ navigator.vibrate(22); }catch(e){} }
-    // visual bump
     plank.style.boxShadow="0 2px 6px rgba(0,0,0,.4), 0 0 24px rgba(233,196,106,.45)";
     setTimeout(function(){ plank.style.boxShadow="0 6px 16px rgba(0,0,0,.3)"; },120);
   }
-  function mouseFallback(){
-    $("instr").textContent="No motion sensor here, so drag left-right across the screen to rock it. Best on a phone.";
-    var lx=null;
-    window.addEventListener("pointermove",function(e){ if(lx!=null){ currentRoll=Math.max(-30,Math.min(30,(e.clientX-window.innerWidth/2)/8)); var roll=currentRoll; var dir=roll>prevRoll+0.3?1:(roll<prevRoll-0.3?-1:rising); if(rising!==null&&dir!==null&&dir!==rising){ var amp=Math.abs(prevRoll-lastExtreme); var now=performance.now(); if(amp>16&&(now-lastTipT)>160){ tip(prevRoll>0?1:-1); lastTipT=now;} lastExtreme=prevRoll;} if(dir!==null)rising=dir; prevRoll=roll; } lx=e.clientX; });
+  function mouseMove(e){
+    if(!running) return;
+    currentRoll=Math.max(-30,Math.min(30,(e.clientX-window.innerWidth/2)/8));
+    var roll=currentRoll, dir=roll>prevRoll+0.3?1:(roll<prevRoll-0.3?-1:rising);
+    if(rising!==null&&dir!==null&&dir!==rising){ var amp=Math.abs(prevRoll-lastExtreme), now=performance.now(); if(amp>14&&(now-lastTipT)>160){ tip(prevRoll>0?1:-1); lastTipT=now;} lastExtreme=prevRoll; }
+    if(dir!==null)rising=dir; prevRoll=roll;
   }
 
   // ---- loop ----
@@ -157,30 +170,48 @@
     rafId=requestAnimationFrame(loop);
   }
 
-  function checkOrient(){ $("rotate").style.display="none"; }
-  window.addEventListener("resize",checkOrient);
-
-  function enable(){
+  // ---- flow ----
+  function beginFlow(){
     startAudio();
     var dmx=window.DeviceMotionEvent;
     if(dmx && typeof dmx.requestPermission==="function"){
-      dmx.requestPermission().then(function(r){ if(r==="granted"){ window.addEventListener("devicemotion",onMotion); setTimeout(function(){ if(!haveSensor) mouseFallback(); },800); } else mouseFallback(); }).catch(mouseFallback);
-    } else if(dmx){ window.addEventListener("devicemotion",onMotion); setTimeout(function(){ if(!haveSensor) mouseFallback(); },900); }
-    else mouseFallback();
+      dmx.requestPermission().then(function(r){ if(r==="granted"){ window.addEventListener("devicemotion",onMotion); calibrate(); } else { noSensor(); } }).catch(noSensor);
+    } else if(dmx){ window.addEventListener("devicemotion",onMotion); calibrate(); }
+    else noSensor();
   }
-
-  $("begin").onclick=function(){
-    if(!ctx){ enable(); } else { try{ctx.resume();}catch(e){} if(padGain){ padGain.gain.linearRampToValueAtTime(0.1, ctx.currentTime+0.6); } }
-    count=0; $("count").textContent="0"; reflectShown=false; paused=false;
+  function calibrate(){
+    $("gate").style.display="none"; $("calib").style.display="flex";
+    calibrating=true; samples=[]; haveSensor=false;
+    setTimeout(finishCalibrate, 1000);
+  }
+  function finishCalibrate(){
+    calibrating=false;
+    if(samples.length>3){
+      var sx=0,sy=0; samples.forEach(function(s){ sx+=s.x; sy+=s.y; });
+      phi0=Math.atan2(sy/samples.length, sx/samples.length);
+      startRun();
+    } else { noSensor(); }
+  }
+  function noSensor(){
+    $("gate").style.display="none"; $("calib").style.display="none";
+    $("instr").textContent="No motion sensor here, so drag left-right across the screen to rock it. Best on a phone.";
+    window.addEventListener("pointermove", mouseMove); phi0=0;
+    startRun();
+  }
+  function startRun(){
+    $("calib").style.display="none";
+    count=0; $("count").textContent="0"; reflectShown=false; paused=false; prevRoll=0; rising=null; lastExtreme=0;
     $("reflect").classList.remove("show"); $("reflect").textContent=QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
     $("instr").style.opacity="1";
-    $("gate").style.display="none"; $("stop").style.display="block"; $("pause").style.display="block"; $("pause").textContent="pause";
-    running=true; checkOrient(); rafId=requestAnimationFrame(loop);
-  };
+    $("stop").style.display="block"; $("pause").style.display="block"; $("pause").textContent="pause";
+    running=true; rafId=requestAnimationFrame(loop);
+  }
+
+  $("begin").onclick=beginFlow;
   $("stop").onclick=function(){
     running=false; paused=false; if(rafId) cancelAnimationFrame(rafId);
     if(ctx&&padGain){ padGain.gain.linearRampToValueAtTime(0, ctx.currentTime+0.3); setTimeout(function(){ try{ctx.suspend();}catch(e){} },360); }
-    $("rotate").style.display="none"; $("stop").style.display="none"; $("pause").style.display="none"; $("reflect").classList.remove("show"); $("gate").style.display="flex";
+    $("stop").style.display="none"; $("pause").style.display="none"; $("reflect").classList.remove("show"); $("gate").style.display="flex";
   };
   $("pause").onclick=function(){
     if(!paused){ paused=true; running=false; if(rafId) cancelAnimationFrame(rafId); if(ctx&&padGain){ padGain.gain.linearRampToValueAtTime(0, ctx.currentTime+0.2); setTimeout(function(){ try{ctx.suspend();}catch(e){} },250); } $("pause").textContent="resume"; }
