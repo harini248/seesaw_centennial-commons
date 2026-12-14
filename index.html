@@ -41,7 +41,7 @@
   .ground{position:absolute; bottom:12px; width:80%; height:4px; border-radius:2px; background:var(--grassD);}
   .count{font-size:42px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink);}
   .countlbl{font-size:11px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--dim); margin-top:6px;}
-  .instr{text-align:center; font-size:12.5px; letter-spacing:.03em; color:var(--dim); max-width:46ch; line-height:1.5; margin-top:10px; transition:opacity .6s ease;}
+  .instr{text-align:center; font-size:12.5px; letter-spacing:.03em; color:var(--dim); max-width:48ch; line-height:1.5; margin-top:10px; transition:opacity .6s ease;}
   #reflect{text-align:center; font-size:20px; font-weight:600; line-height:1.4; letter-spacing:.01em; color:var(--ink); max-width:42ch; margin:4px auto 0; opacity:0; transition:opacity 1.6s ease;}
   #reflect.show{opacity:1;}
 
@@ -54,10 +54,16 @@
 
   .overlay{position:absolute; inset:0; z-index:9; background:rgba(242,234,211,.96); backdrop-filter:blur(3px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:28px; text-align:center;}
   #gate h2{font-size:26px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--ink);}
-  #gate p{color:var(--dim); font-size:13.5px; line-height:1.6; max-width:42ch;}
-  #begin{margin-top:4px; border:none; background:var(--yellow); color:#4a3a18; border-radius:999px; padding:14px 40px; font-family:var(--sans); font-size:14px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; box-shadow:0 4px 12px rgba(120,90,30,.25); pointer-events:auto;}
-  #begin:active{transform:scale(.97);}
+  #gate p{color:var(--dim); font-size:13.5px; line-height:1.6; max-width:44ch;}
+  #begin,#again{margin-top:4px; border:none; background:var(--yellow); color:#4a3a18; border-radius:999px; padding:14px 40px; font-family:var(--sans); font-size:14px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; box-shadow:0 4px 12px rgba(120,90,30,.25); pointer-events:auto;}
+  #begin:active,#again:active{transform:scale(.97);}
   .sideways{font-size:30px; color:var(--wood2); opacity:.8; margin:2px 0;}
+
+  /* closing screen */
+  #done{display:none;}
+  .donecount{font-size:72px; font-weight:800; line-height:1; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .doneline{font-size:12px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); margin-top:2px;}
+  .donesub{font-size:17px; font-weight:600; line-height:1.45; color:var(--ink); max-width:34ch; margin-top:10px;}
 
   #stop,#pause{position:absolute; top:14px; z-index:10; border:1.5px solid rgba(71,63,31,.28); background:rgba(255,252,242,.6); color:var(--ink); border-radius:999px; padding:8px 14px; font-family:var(--sans); font-size:11.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; display:none; pointer-events:auto;}
   #stop{right:18px;} #pause{right:92px;}
@@ -77,7 +83,7 @@
     </div>
     <div class="count" id="count">0</div>
     <div class="countlbl" id="countlbl">rocks</div>
-    <div class="instr" id="instr">Tap a side to rock it. Sit with the question as you go.</div>
+    <div class="instr" id="instr">Take a few minutes to sit with the question and really think about it. Tap either side to rock as you go.</div>
     <div id="reflect"></div>
   </div>
 
@@ -91,8 +97,16 @@
     <div class="eyebrow">Centennial Common</div>
     <h2>Seesaw</h2>
     <div class="sideways">&#128241;&#8635;</div>
-    <p>Hold your phone sideways so this reads straight. Tap the pads on each side &mdash; left thumb, right thumb &mdash; to rock the seesaw, and sit with the question that appears.</p>
+    <p>Hold your phone sideways so this reads straight. Take a few minutes to sit with the question &mdash; tap the pads on each side, left thumb and right thumb, to rock the seesaw as you think it through.</p>
     <button id="begin">Begin</button>
+  </div>
+
+  <div id="done" class="overlay">
+    <div class="eyebrow">Centennial Common</div>
+    <div class="donecount" id="donecount">0</div>
+    <div class="doneline" id="doneline">rocks to reach your answer</div>
+    <div class="donesub" id="donesub"></div>
+    <button id="again">Again</button>
   </div>
 </div>
 
@@ -110,6 +124,12 @@
     "As the year comes to an end, what do you want to bring into 2027, and what do you want to leave behind?",
     "What do you keep meaning to do but never make time for?"
   ];
+  var CLOSERS=[
+    "However far you got, the pause was worth it.",
+    "Wherever you landed, that's enough for today.",
+    "Whatever surfaced, it's yours to carry forward.",
+    "The answer may still be settling &mdash; let it."
+  ];
   var reflectShown=false, running=false, paused=false, count=0, tilt=0;
 
   // ---- audio (quiet) ----
@@ -123,6 +143,7 @@
     var lfo=ctx.createOscillator(); lfo.frequency.value=0.09; var lg=ctx.createGain(); lg.gain.value=0.015; lfo.connect(lg); lg.connect(padGain.gain); lfo.start();
     padGain.gain.linearRampToValueAtTime(0.045, ctx.currentTime+1.6);
   }
+  function fadeAudio(){ if(ctx&&padGain){ padGain.gain.linearRampToValueAtTime(0, ctx.currentTime+0.3); setTimeout(function(){ try{ctx.suspend();}catch(e){} },360); } }
   function knock(side){
     if(!ctx) return; var t=ctx.currentTime;
     var o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(side>0?294:220, t); o.frequency.exponentialRampToValueAtTime(side>0?170:140, t+0.16);
@@ -141,10 +162,7 @@
     knock(side);
     if(navigator.vibrate){ try{ navigator.vibrate(16); }catch(e){} }
   }
-  function bind(el, side){
-    var h=function(e){ e.preventDefault(); tip(side); };
-    el.addEventListener("pointerdown", h);
-  }
+  function bind(el, side){ el.addEventListener("pointerdown", function(e){ e.preventDefault(); tip(side); }); }
   bind($("left"), -1);
   bind($("right"), 1);
 
@@ -155,16 +173,28 @@
     $("count").textContent="0"; plank.style.transform="rotate(0deg)";
     $("reflect").classList.remove("show"); $("reflect").textContent=QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
     $("instr").style.opacity="1";
-    $("gate").style.display="none";
+    $("gate").style.display="none"; $("done").style.display="none";
     $("stop").style.display="block"; $("pause").style.display="block"; $("pause").textContent="pause";
     running=true; enableSides(true);
   }
+  function endRun(){
+    running=false; paused=false; enableSides(false); fadeAudio();
+    $("stop").style.display="none"; $("pause").style.display="none";
+    $("reflect").classList.remove("show"); plank.style.transform="rotate(0deg)";
+    if(count>0){
+      $("donecount").style.display=""; $("doneline").style.display="";
+      $("donecount").textContent=count;
+      $("doneline").innerHTML = count===1 ? "rock to reach your answer" : "rocks to reach your answer";
+      $("donesub").innerHTML = CLOSERS[Math.floor(Math.random()*CLOSERS.length)];
+    } else {
+      $("donecount").style.display="none"; $("doneline").style.display="none";
+      $("donesub").innerHTML = "Come back when you have a few minutes to sit with it.";
+    }
+    $("done").style.display="flex";
+  }
   $("begin").onclick=function(){ startAudio(); startRun(); };
-  $("stop").onclick=function(){
-    running=false; paused=false; enableSides(false);
-    if(ctx&&padGain){ padGain.gain.linearRampToValueAtTime(0, ctx.currentTime+0.3); setTimeout(function(){ try{ctx.suspend();}catch(e){} },360); }
-    $("stop").style.display="none"; $("pause").style.display="none"; $("reflect").classList.remove("show"); plank.style.transform="rotate(0deg)"; $("gate").style.display="flex";
-  };
+  $("again").onclick=function(){ $("done").style.display="none"; $("gate").style.display="flex"; };
+  $("stop").onclick=endRun;
   $("pause").onclick=function(){
     if(!paused){ paused=true; enableSides(false); if(ctx&&padGain){ padGain.gain.linearRampToValueAtTime(0, ctx.currentTime+0.2); setTimeout(function(){ try{ctx.suspend();}catch(e){} },250); } $("pause").textContent="resume"; }
     else { paused=false; enableSides(true); if(ctx){ try{ctx.resume();}catch(e){} if(padGain) padGain.gain.linearRampToValueAtTime(0.045, ctx.currentTime+0.5); } $("pause").textContent="pause"; }
