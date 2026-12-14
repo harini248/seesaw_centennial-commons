@@ -6,53 +6,58 @@
 <title>Seesaw</title>
 <style>
   :root{
-    --bg1:#16301f; --bg2:#0a1711; --ink:#eef3ee; --dim:#8fae9c;
-    --plank:#c98b4e; --plank2:#a6703b; --gold:#e9c46a; --green:#3f8a65;
+    --cream:#f2ead3; --cream2:#e8dcbb; --ink:#473f1f; --dim:#8c835c;
+    --grass:#a9ad57; --grassD:#7c8540; --olive:#5f6d37;
+    --wood:#c99a66; --wood2:#a9774a; --yellow:#e7c24c; --pink:#e49bb0;
     --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-  html{background:#081009;}
+  html{background:#e8dcbb;}
   html,body{height:100%;}
   body{
-    background:radial-gradient(120% 90% at 50% 12%, #1d4030 0%, var(--bg1) 46%, var(--bg2) 100%);
+    background:linear-gradient(#f4edd8 0%, #efe7c7 42%, #cdd389 100%);
     color:var(--ink); font-family:var(--sans);
     height:100dvh; overflow:hidden; overscroll-behavior:none; -webkit-text-size-adjust:100%;
   }
   .ui{position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; padding:24px 22px calc(22px + env(safe-area-inset-bottom)); pointer-events:none;}
   .top{text-align:center;}
   .eyebrow{font-size:11px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--dim);}
-  .title{font-size:30px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-top:5px;}
+  .title{font-size:30px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-top:5px; color:var(--ink);}
   .mid{flex:1; width:100%; display:flex; align-items:center; justify-content:center;}
-  .scene{position:relative; width:min(78vw,460px); height:200px; display:flex; align-items:center; justify-content:center;}
+  .scene{position:relative; width:min(78vw,460px); height:200px; display:flex; align-items:center; justify-content:center; transform-origin:50% 62%;}
   .plank{position:absolute; bottom:64px; width:100%; height:16px; border-radius:8px;
-    background:linear-gradient(var(--plank),var(--plank2)); transform-origin:50% 50%;
-    box-shadow:0 6px 16px rgba(0,0,0,.3); transition:box-shadow .2s;}
-  .rider{position:absolute; top:-26px; width:30px; height:30px; border-radius:50%;}
-  .rider.l{left:-6px; background:var(--green);}
-  .rider.r{right:-6px; background:var(--gold);}
-  .fulcrum{position:absolute; bottom:28px; width:0; height:0; border-left:34px solid transparent; border-right:34px solid transparent; border-bottom:48px solid #24503a;}
-  .ground{position:absolute; bottom:26px; width:70%; height:2px; background:rgba(238,243,238,.15);}
-  .count{font-size:62px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums;}
+    background:linear-gradient(var(--wood),var(--wood2)); transform-origin:50% 50%;
+    box-shadow:0 6px 14px rgba(80,60,25,.25);}
+  .plank.tr{animation:tipR .55s ease;}
+  .plank.tl{animation:tipL .55s ease;}
+  @keyframes tipR{0%{transform:rotate(0);}28%{transform:rotate(12deg);}100%{transform:rotate(0);}}
+  @keyframes tipL{0%{transform:rotate(0);}28%{transform:rotate(-12deg);}100%{transform:rotate(0);}}
+  .rider{position:absolute; top:-26px; width:30px; height:30px; border-radius:50%; box-shadow:0 2px 5px rgba(80,60,25,.25);}
+  .rider.l{left:-6px; background:var(--yellow);}
+  .rider.r{right:-6px; background:var(--pink);}
+  .fulcrum{position:absolute; bottom:28px; width:0; height:0; border-left:34px solid transparent; border-right:34px solid transparent; border-bottom:48px solid var(--wood2);}
+  .ground{position:absolute; bottom:24px; width:76%; height:4px; border-radius:2px; background:var(--grassD);}
+  .count{font-size:62px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; color:var(--ink);}
   .countlbl{font-size:12px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--dim); margin-top:8px;}
   .instr{text-align:center; font-size:13px; letter-spacing:.03em; color:var(--dim); max-width:32ch; line-height:1.5;}
 
-  .overlay{position:fixed; inset:0; z-index:5; background:rgba(8,16,9,.96); backdrop-filter:blur(4px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:34px; text-align:center;}
-  #gate h2{font-size:28px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;}
+  .overlay{position:fixed; inset:0; z-index:5; background:rgba(242,234,211,.95); backdrop-filter:blur(3px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:34px; text-align:center;}
+  #gate h2{font-size:28px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ink);}
   #gate p{color:var(--dim); font-size:14px; line-height:1.6; max-width:30ch;}
-  #begin{margin-top:6px; border:1.5px solid var(--gold); background:transparent; color:var(--gold); border-radius:999px; padding:15px 38px; font-family:var(--sans); font-size:14px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; cursor:pointer;}
+  #begin{margin-top:6px; border:none; background:var(--yellow); color:#4a3a18; border-radius:999px; padding:15px 40px; font-family:var(--sans); font-size:14px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; box-shadow:0 4px 12px rgba(120,90,30,.25);}
   #begin:active{transform:scale(.97);}
   .phonewrap{position:relative; height:120px; display:flex; align-items:center; justify-content:center; gap:4px; margin:4px 0;}
-  .phoneart{width:62px; height:108px; border:3px solid var(--gold); border-radius:14px; position:relative; transform-origin:50% 50%; animation:tiltcw 3s ease-in-out infinite;}
-  .phoneart::before{content:""; position:absolute; top:9px; left:50%; transform:translateX(-50%); width:20px; height:4px; border-radius:2px; background:var(--gold);}
-  .cw{color:var(--gold); font-size:30px; opacity:.6; margin-left:4px;}
-  @keyframes tiltcw{0%{transform:rotate(2deg);}22%{transform:rotate(68deg);}42%{transform:rotate(55deg);}62%{transform:rotate(80deg);}82%{transform:rotate(66deg);}100%{transform:rotate(2deg);}}
+  .phoneart{width:62px; height:108px; border:3px solid var(--wood2); border-radius:14px; position:relative; transform-origin:50% 50%; animation:tiltcw 3s ease-in-out infinite;}
+  .phoneart::before{content:""; position:absolute; top:9px; left:50%; transform:translateX(-50%); width:20px; height:4px; border-radius:2px; background:var(--wood2);}
+  .cw{color:var(--wood2); font-size:30px; opacity:.7; margin-left:4px;}
+  @keyframes tiltcw{0%{transform:rotate(2deg);}22%{transform:rotate(60deg);}42%{transform:rotate(48deg);}62%{transform:rotate(70deg);}82%{transform:rotate(58deg);}100%{transform:rotate(2deg);}}
   #calib{display:none; z-index:7;}
-  .calibbig{font-size:30px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;}
+  .calibbig{font-size:30px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ink);}
   .calibsub{color:var(--dim); font-size:14px; letter-spacing:.04em;}
   .pulse{animation:pulse 1.1s ease-in-out infinite;}
   @keyframes pulse{0%,100%{opacity:.5;}50%{opacity:1;}}
 
-  #stop,#pause{position:fixed; top:calc(14px + env(safe-area-inset-top)); z-index:6; border:1.5px solid rgba(238,243,238,.25); background:rgba(8,16,9,.45); color:var(--ink); border-radius:999px; padding:9px 15px; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; display:none;}
+  #stop,#pause{position:fixed; top:calc(14px + env(safe-area-inset-top)); z-index:6; border:1.5px solid rgba(71,63,31,.28); background:rgba(255,252,242,.55); color:var(--ink); border-radius:999px; padding:9px 15px; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; display:none;}
   #stop{right:16px;} #pause{right:92px;}
   #pause:active,#stop:active{transform:scale(.96);}
   #reflect{text-align:center; font-size:21px; font-weight:600; line-height:1.45; letter-spacing:.01em; color:var(--ink); max-width:22ch; margin:6px auto 0; opacity:0; transition:opacity 1.8s ease;}
@@ -63,7 +68,7 @@
 <div class="ui">
   <div class="top"><div class="eyebrow">Centennial Common</div><div class="title">Seesaw</div></div>
   <div class="mid">
-    <div class="scene">
+    <div class="scene" id="scene">
       <div class="ground"></div>
       <div class="plank" id="plank"><span class="rider l"></span><span class="rider r"></span></div>
       <div class="fulcrum"></div>
@@ -82,7 +87,7 @@
   <div class="eyebrow">Centennial Common</div>
   <h2>Seesaw</h2>
   <div class="phonewrap"><div class="phoneart"></div><div class="cw">&#8635;</div></div>
-  <p>Hold your phone however feels comfortable and tilt it a little, like this. Tap Begin to set that as your starting point, then rock it side to side like a seesaw.</p>
+  <p>Hold your phone however feels comfortable and tilt it a little, like this. Tap Begin to set your starting point, then rock it side to side like a seesaw.</p>
   <button id="begin">Begin</button>
 </div>
 
@@ -95,7 +100,7 @@
 (function(){
   "use strict";
   var $=function(id){return document.getElementById(id);};
-  var plank=$("plank");
+  var plank=$("plank"), scene=$("scene");
   var QUESTIONS=[
     "When did you last feel completely at ease, and where were you?",
     "What would you do more of if no one was watching?",
@@ -105,41 +110,40 @@
     "As the year comes to an end, what do you want to bring into 2027, and what do you want to leave behind?",
     "What do you keep meaning to do but never make time for?"
   ];
-  var reflectShown=false, paused=false, calibrating=false, samples=[], phi0=0;
+  var reflectShown=false, paused=false, calibrating=false, samples=[];
 
-  // ---- audio ----
+  // ---- audio (quiet) ----
   var AC=window.AudioContext||window.webkitAudioContext, ctx=null, padGain=null;
   function startAudio(){
-    if(!AC||ctx) { if(ctx){try{ctx.resume();}catch(e){}} return; }
+    if(!AC||ctx){ if(ctx){try{ctx.resume();}catch(e){}} return; }
     ctx=new AC();
     padGain=ctx.createGain(); padGain.gain.value=0; padGain.connect(ctx.destination);
-    var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900; f.connect(padGain);
-    [110,164.81].forEach(function(fr){ var o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=fr; var gg=ctx.createGain(); gg.gain.value=0.5; o.connect(gg); gg.connect(f); o.start(); });
-    var lfo=ctx.createOscillator(); lfo.frequency.value=0.1; var lg=ctx.createGain(); lg.gain.value=0.03; lfo.connect(lg); lg.connect(padGain.gain); lfo.start();
-    padGain.gain.linearRampToValueAtTime(0.1, ctx.currentTime+1.4);
+    var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=700; f.connect(padGain);
+    [110,164.81].forEach(function(fr){ var o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=fr; var gg=ctx.createGain(); gg.gain.value=0.4; o.connect(gg); gg.connect(f); o.start(); });
+    var lfo=ctx.createOscillator(); lfo.frequency.value=0.09; var lg=ctx.createGain(); lg.gain.value=0.015; lfo.connect(lg); lg.connect(padGain.gain); lfo.start();
+    padGain.gain.linearRampToValueAtTime(0.045, ctx.currentTime+1.6);
   }
   function knock(side){
     if(!ctx) return; var t=ctx.currentTime;
-    var o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(side>0?330:247, t); o.frequency.exponentialRampToValueAtTime(side>0?180:150, t+0.14);
-    var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.5,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
-    var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=1400;
-    o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.4);
+    var o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(side>0?294:220, t); o.frequency.exponentialRampToValueAtTime(side>0?170:140, t+0.16);
+    var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=1100;
+    o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.45);
   }
 
-  // ---- motion (calibrated, relative to held position) ----
-  var currentRoll=0, displayRoll=0, prevRoll=0, rising=null, lastExtreme=0, lastTipT=0, count=0, haveSensor=false;
+  // ---- motion: absolute left-right tilt; scene horizon-locks, plank tips per rock ----
+  var currentRoll=0, displayRoll=0, prevRoll=0, rising=null, lastExtreme=0, lastTipT=0, count=0, haveSensor=false, running=false, rafId=null;
+  function readRoll(a){ return Math.asin(Math.max(-1,Math.min(1,(a.x||0)/9.81)))*180/Math.PI; }
   function onMotion(e){
     var a=e.accelerationIncludingGravity||e.acceleration; if(!a) return;
     haveSensor=true;
-    if(calibrating){ samples.push({x:a.x||0, y:a.y||0}); return; }
+    if(calibrating){ samples.push(1); return; }
     if(!running) return;
-    var phi=Math.atan2(a.y||0, a.x||0);
-    var d=phi-phi0; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
-    var roll=d*180/Math.PI; currentRoll=roll;
+    var roll=readRoll(a); currentRoll=roll;
     var dir = roll>prevRoll+0.3 ? 1 : (roll<prevRoll-0.3 ? -1 : rising);
     if(rising!==null && dir!==null && dir!==rising){
       var amp=Math.abs(prevRoll-lastExtreme), now=performance.now();
-      if(amp>14 && (now-lastTipT)>160){ tip(prevRoll>0?1:-1); lastTipT=now; }
+      if(amp>12 && (now-lastTipT)>170){ tip(prevRoll>0?1:-1); lastTipT=now; }
       lastExtreme=prevRoll;
     }
     if(dir!==null) rising=dir;
@@ -149,24 +153,21 @@
     count++; $("count").textContent=count;
     if(count>=3 && !reflectShown){ reflectShown=true; $("reflect").classList.add("show"); $("instr").style.opacity="0"; }
     knock(side);
-    if(navigator.vibrate){ try{ navigator.vibrate(22); }catch(e){} }
-    plank.style.boxShadow="0 2px 6px rgba(0,0,0,.4), 0 0 24px rgba(233,196,106,.45)";
-    setTimeout(function(){ plank.style.boxShadow="0 6px 16px rgba(0,0,0,.3)"; },120);
+    if(navigator.vibrate){ try{ navigator.vibrate(18); }catch(e){} }
+    plank.classList.remove("tl","tr"); void plank.offsetWidth; plank.classList.add(side>0?"tr":"tl");
   }
   function mouseMove(e){
     if(!running) return;
     currentRoll=Math.max(-30,Math.min(30,(e.clientX-window.innerWidth/2)/8));
     var roll=currentRoll, dir=roll>prevRoll+0.3?1:(roll<prevRoll-0.3?-1:rising);
-    if(rising!==null&&dir!==null&&dir!==rising){ var amp=Math.abs(prevRoll-lastExtreme), now=performance.now(); if(amp>14&&(now-lastTipT)>160){ tip(prevRoll>0?1:-1); lastTipT=now;} lastExtreme=prevRoll; }
+    if(rising!==null&&dir!==null&&dir!==rising){ var amp=Math.abs(prevRoll-lastExtreme), now=performance.now(); if(amp>12&&(now-lastTipT)>170){ tip(prevRoll>0?1:-1); lastTipT=now;} lastExtreme=prevRoll; }
     if(dir!==null)rising=dir; prevRoll=roll;
   }
 
-  // ---- loop ----
-  var rafId=null, running=false;
   function loop(){
     if(!running) return;
-    displayRoll += (Math.max(-26,Math.min(26,currentRoll)) - displayRoll)*0.25;
-    plank.style.transform="rotate("+displayRoll.toFixed(2)+"deg)";
+    displayRoll += (Math.max(-42,Math.min(42,currentRoll)) - displayRoll)*0.18;
+    scene.style.transform="rotate("+(-displayRoll).toFixed(2)+"deg)";
     rafId=requestAnimationFrame(loop);
   }
 
@@ -175,27 +176,19 @@
     startAudio();
     var dmx=window.DeviceMotionEvent;
     if(dmx && typeof dmx.requestPermission==="function"){
-      dmx.requestPermission().then(function(r){ if(r==="granted"){ window.addEventListener("devicemotion",onMotion); calibrate(); } else { noSensor(); } }).catch(noSensor);
-    } else if(dmx){ window.addEventListener("devicemotion",onMotion); calibrate(); }
+      dmx.requestPermission().then(function(r){ if(r==="granted"){ window.addEventListener("devicemotion",onMotion); intro(); } else { noSensor(); } }).catch(noSensor);
+    } else if(dmx){ window.addEventListener("devicemotion",onMotion); intro(); }
     else noSensor();
   }
-  function calibrate(){
+  function intro(){
     $("gate").style.display="none"; $("calib").style.display="flex";
     calibrating=true; samples=[]; haveSensor=false;
-    setTimeout(finishCalibrate, 1000);
-  }
-  function finishCalibrate(){
-    calibrating=false;
-    if(samples.length>3){
-      var sx=0,sy=0; samples.forEach(function(s){ sx+=s.x; sy+=s.y; });
-      phi0=Math.atan2(sy/samples.length, sx/samples.length);
-      startRun();
-    } else { noSensor(); }
+    setTimeout(function(){ calibrating=false; if(samples.length>3 || haveSensor){ startRun(); } else { noSensor(); } }, 1000);
   }
   function noSensor(){
-    $("gate").style.display="none"; $("calib").style.display="none";
+    calibrating=false; $("gate").style.display="none"; $("calib").style.display="none";
     $("instr").textContent="No motion sensor here, so drag left-right across the screen to rock it. Best on a phone.";
-    window.addEventListener("pointermove", mouseMove); phi0=0;
+    window.addEventListener("pointermove", mouseMove);
     startRun();
   }
   function startRun(){
@@ -211,11 +204,11 @@
   $("stop").onclick=function(){
     running=false; paused=false; if(rafId) cancelAnimationFrame(rafId);
     if(ctx&&padGain){ padGain.gain.linearRampToValueAtTime(0, ctx.currentTime+0.3); setTimeout(function(){ try{ctx.suspend();}catch(e){} },360); }
-    $("stop").style.display="none"; $("pause").style.display="none"; $("reflect").classList.remove("show"); $("gate").style.display="flex";
+    $("stop").style.display="none"; $("pause").style.display="none"; $("reflect").classList.remove("show"); $("gate").style.display="flex"; scene.style.transform="rotate(0deg)";
   };
   $("pause").onclick=function(){
     if(!paused){ paused=true; running=false; if(rafId) cancelAnimationFrame(rafId); if(ctx&&padGain){ padGain.gain.linearRampToValueAtTime(0, ctx.currentTime+0.2); setTimeout(function(){ try{ctx.suspend();}catch(e){} },250); } $("pause").textContent="resume"; }
-    else { paused=false; running=true; if(ctx){ try{ctx.resume();}catch(e){} if(padGain) padGain.gain.linearRampToValueAtTime(0.1, ctx.currentTime+0.4); } $("pause").textContent="pause"; prevRoll=currentRoll; rising=null; rafId=requestAnimationFrame(loop); }
+    else { paused=false; running=true; if(ctx){ try{ctx.resume();}catch(e){} if(padGain) padGain.gain.linearRampToValueAtTime(0.045, ctx.currentTime+0.5); } $("pause").textContent="pause"; prevRoll=currentRoll; rising=null; rafId=requestAnimationFrame(loop); }
   };
 })();
 </script>
