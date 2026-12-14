@@ -63,7 +63,7 @@
   </div>
   <div class="count" id="count">0</div>
   <div class="countlbl" id="countlbl">rocks</div>
-  <div class="instr" id="instr" style="margin-top:14px;">Rock your phone side to side like a seesaw. Find an easy, even rhythm.</div>
+  <div class="instr" id="instr" style="margin-top:14px;">Tip your phone left and right like a seesaw. Find an easy, even rhythm.</div>
   <div id="reflect"></div>
 </div>
 
@@ -75,7 +75,7 @@
 <div id="gate">
   <div class="eyebrow">Centennial Common</div>
   <h2>Seesaw</h2>
-  <p>Hold your phone sideways and rock it up and down, side to side. Feel the bump each time it tips. Tap to begin, sound on.</p>
+  <p>Hold your phone upright and tip it left and right, like a seesaw. Feel the bump each time it tips. Tap to begin, with sound on.</p>
   <button id="begin">Tap to begin</button>
 </div>
 
@@ -121,7 +121,7 @@
     if(!running) return;
     var a=e.accelerationIncludingGravity||e.acceleration; if(!a) return;
     haveSensor=true;
-    var roll=Math.atan2(a.x, a.y)*180/Math.PI; // screen-plane roll, works in landscape
+    var roll=Math.asin(Math.max(-1,Math.min(1,(a.x||0)/9.81)))*180/Math.PI; // left-right tilt, centered at 0, no wrap
     currentRoll=roll;
     var dir = roll>prevRoll+0.3 ? 1 : (roll<prevRoll-0.3 ? -1 : rising);
     if(rising!==null && dir!==null && dir!==rising){
@@ -157,7 +157,7 @@
     rafId=requestAnimationFrame(loop);
   }
 
-  function checkOrient(){ $("rotate").style.display = (running && window.innerHeight>window.innerWidth) ? "flex" : "none"; }
+  function checkOrient(){ $("rotate").style.display="none"; }
   window.addEventListener("resize",checkOrient);
 
   function enable(){
