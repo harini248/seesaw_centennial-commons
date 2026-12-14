@@ -41,6 +41,22 @@
   .countlbl{font-size:12px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--dim); margin-top:8px;}
   .instr{text-align:center; font-size:13px; letter-spacing:.03em; color:var(--dim); max-width:32ch; line-height:1.5;}
 
+  /* landscape layout — the intended way to hold it */
+  @media (orientation:landscape){
+    .ui{padding:12px 30px calc(10px + env(safe-area-inset-bottom));}
+    .title{font-size:22px; margin-top:2px;}
+    .eyebrow{font-size:10px;}
+    .mid{flex:1;}
+    .scene{width:min(64vw,620px); height:140px; transform-origin:50% 60%;}
+    .plank{bottom:46px;}
+    .fulcrum{bottom:16px; border-bottom-width:40px;}
+    .ground{bottom:12px;}
+    .count{font-size:40px;}
+    .countlbl{margin-top:5px;}
+    .instr{margin-top:8px !important; font-size:12px;}
+    #reflect{font-size:18px; max-width:40ch; margin-top:2px;}
+  }
+
   .overlay{position:fixed; inset:0; z-index:5; background:rgba(242,234,211,.95); backdrop-filter:blur(3px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:34px; text-align:center;}
   #gate h2{font-size:28px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ink);}
   #gate p{color:var(--dim); font-size:14px; line-height:1.6; max-width:30ch;}
@@ -51,6 +67,15 @@
   .phoneart::before{content:""; position:absolute; top:9px; left:50%; transform:translateX(-50%); width:20px; height:4px; border-radius:2px; background:var(--wood2);}
   .cw{color:var(--wood2); font-size:30px; opacity:.7; margin-left:4px;}
   @keyframes tiltcw{0%{transform:rotate(2deg);}22%{transform:rotate(60deg);}42%{transform:rotate(48deg);}62%{transform:rotate(70deg);}82%{transform:rotate(58deg);}100%{transform:rotate(2deg);}}
+
+  /* rotate-to-landscape cue */
+  #rotate{display:none; z-index:8;}
+  .rotwrap{height:118px; display:flex; align-items:center; justify-content:center;}
+  .rotphone{width:56px; height:96px; border:3px solid var(--wood2); border-radius:13px; position:relative; transform-origin:50% 50%; animation:turn 2.4s ease-in-out infinite;}
+  .rotphone::before{content:""; position:absolute; top:8px; left:50%; transform:translateX(-50%); width:18px; height:4px; border-radius:2px; background:var(--wood2);}
+  @keyframes turn{0%,18%{transform:rotate(0);}58%,100%{transform:rotate(-90deg);}}
+  .skip{margin-top:4px; background:none; border:none; color:var(--dim); font-family:var(--sans); font-size:12px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; text-decoration:underline; text-underline-offset:3px;}
+
   #calib{display:none; z-index:7;}
   .calibbig{font-size:30px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ink);}
   .calibsub{color:var(--dim); font-size:14px; letter-spacing:.04em;}
@@ -87,8 +112,15 @@
   <div class="eyebrow">Centennial Common</div>
   <h2>Seesaw</h2>
   <div class="phonewrap"><div class="phoneart"></div><div class="cw">&#8635;</div></div>
-  <p>Hold your phone however feels comfortable and tilt it a little, like this. Tap Begin to set your starting point, then rock it side to side like a seesaw.</p>
+  <p>Tap Begin, turn your phone sideways, then rock it side to side like a seesaw.</p>
   <button id="begin">Begin</button>
+</div>
+
+<div id="rotate" class="overlay">
+  <div class="rotwrap"><div class="rotphone"></div></div>
+  <div class="calibbig">Turn sideways</div>
+  <div class="calibsub">hold your phone horizontally</div>
+  <button id="skiprot" class="skip">continue anyway</button>
 </div>
 
 <div id="calib" class="overlay">
@@ -112,6 +144,31 @@
   ];
   var reflectShown=false, paused=false, calibrating=false, samples=[];
 
+  // ---- orientation helpers ----
+  function landscape(){ return window.innerWidth > window.innerHeight; }
+  function getAngle(){
+    if(screen.orientation && typeof screen.orientation.angle==="number") return screen.orientation.angle;
+    if(typeof window.orientation==="number") return (window.orientation+360)%360;
+    return landscape()?90:0;
+  }
+  function lockOrient(){ try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function(){}); }catch(e){} }
+  function tryLock(){
+    try{
+      var el=document.documentElement, rfs=el.requestFullscreen||el.webkitRequestFullscreen;
+      if(rfs){ var p=rfs.call(el); if(p&&p.then) p.then(lockOrient).catch(function(){}); else lockOrient(); }
+      else lockOrient();
+    }catch(e){}
+  }
+  var rotCb=null;
+  function clearRot(){ rotCb=null; window.removeEventListener("resize",onOrient); window.removeEventListener("orientationchange",onOrient); $("rotate").style.display="none"; }
+  function onOrient(){ if(landscape() && rotCb){ var cb=rotCb; clearRot(); cb(); } }
+  function ensureLandscape(cb){
+    if(landscape()){ cb(); return; }
+    rotCb=cb; $("gate").style.display="none"; $("rotate").style.display="flex";
+    window.addEventListener("resize",onOrient); window.addEventListener("orientationchange",onOrient);
+  }
+  $("skiprot").onclick=function(){ if(rotCb){ var cb=rotCb; clearRot(); cb(); } };
+
   // ---- audio (quiet) ----
   var AC=window.AudioContext||window.webkitAudioContext, ctx=null, padGain=null;
   function startAudio(){
@@ -131,9 +188,13 @@
     o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.45);
   }
 
-  // ---- motion: absolute left-right tilt; scene horizon-locks, plank tips per rock ----
+  // ---- motion: screen-relative left-right tilt (works in any orientation) ----
   var currentRoll=0, displayRoll=0, prevRoll=0, rising=null, lastExtreme=0, lastTipT=0, count=0, haveSensor=false, running=false, rafId=null;
-  function readRoll(a){ return Math.asin(Math.max(-1,Math.min(1,(a.x||0)/9.81)))*180/Math.PI; }
+  function readRoll(a){
+    var A=getAngle()*Math.PI/180, c=Math.cos(A), s=Math.sin(A);
+    var gx=(a.x||0)*c + (a.y||0)*s;               // gravity along the screen's left-right axis
+    return Math.asin(Math.max(-1,Math.min(1, gx/9.81)))*180/Math.PI;
+  }
   function onMotion(e){
     var a=e.accelerationIncludingGravity||e.acceleration; if(!a) return;
     haveSensor=true;
@@ -171,22 +232,25 @@
     rafId=requestAnimationFrame(loop);
   }
 
-  // ---- flow ----
+  // ---- flow: permission (needs the tap) -> rotate sideways -> calibrate -> run ----
   function beginFlow(){
-    startAudio();
+    startAudio(); tryLock();
     var dmx=window.DeviceMotionEvent;
     if(dmx && typeof dmx.requestPermission==="function"){
-      dmx.requestPermission().then(function(r){ if(r==="granted"){ window.addEventListener("devicemotion",onMotion); intro(); } else { noSensor(); } }).catch(noSensor);
-    } else if(dmx){ window.addEventListener("devicemotion",onMotion); intro(); }
-    else noSensor();
+      dmx.requestPermission().then(function(r){
+        if(r==="granted"){ window.addEventListener("devicemotion",onMotion); ensureLandscape(intro); }
+        else { ensureLandscape(noSensor); }
+      }).catch(function(){ ensureLandscape(noSensor); });
+    } else if(dmx){ window.addEventListener("devicemotion",onMotion); ensureLandscape(intro); }
+    else ensureLandscape(noSensor);
   }
   function intro(){
-    $("gate").style.display="none"; $("calib").style.display="flex";
+    $("gate").style.display="none"; $("rotate").style.display="none"; $("calib").style.display="flex";
     calibrating=true; samples=[]; haveSensor=false;
     setTimeout(function(){ calibrating=false; if(samples.length>3 || haveSensor){ startRun(); } else { noSensor(); } }, 1000);
   }
   function noSensor(){
-    calibrating=false; $("gate").style.display="none"; $("calib").style.display="none";
+    calibrating=false; $("gate").style.display="none"; $("rotate").style.display="none"; $("calib").style.display="none";
     $("instr").textContent="No motion sensor here, so drag left-right across the screen to rock it. Best on a phone.";
     window.addEventListener("pointermove", mouseMove);
     startRun();
